@@ -77,9 +77,9 @@ input[type=range]{flex:1;accent-color:var(--accent)}
 .ctl select{padding:6px 8px;font-size:12.5px}
 .ctl-wide{grid-template-columns:86px 1fr}
 .res{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 13px;margin-top:12px}
-.res .big{font-family:var(--mono);font-weight:700;font-size:24px;letter-spacing:-.01em;color:var(--accent)}
+.res .big{font-family:var(--mono);font-weight:700;font-size:24px;letter-spacing:-.01em;color:var(--hh)}
 .res .big s{color:var(--dim);font-weight:500;font-size:17px;text-decoration:none}
-.res .big em{font-style:normal;color:var(--accent)}
+.res .big em{font-style:normal;color:var(--hh)}
 .btn2{background:transparent;border:1px solid var(--accent);color:var(--accent);border-radius:9px;padding:6px 10px;font-weight:700;cursor:pointer;font-size:12.5px}
 .btn2.ghost{border-color:var(--line);color:var(--muted)}
 .dn{color:var(--accent);font-family:var(--mono);font-weight:700;font-size:12px}
@@ -89,7 +89,7 @@ input[type=range]{flex:1;accent-color:var(--accent)}
 .kpi{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
 .kpi .big{font-size:clamp(21px,1.9vw,30px);white-space:nowrap}
 .kpi .big s{font-size:.62em}
-.res.kpi .big,.res.kpi .big em{color:var(--accent)}
+.res.kpi .big,.res.kpi .big em{color:var(--hh)}
 #tlSvg{width:132px;height:132px;display:block;overflow:visible}
 #tlSvg text{font-family:var(--mono);font-size:9.5px;fill:var(--muted)}
 #tlSvg .arc{transition:stroke-dashoffset .6s ease}
@@ -207,9 +207,10 @@ h2{font-size:15px;letter-spacing:-.01em;font-weight:700;margin:0 0 12px}
 
 .ctx{display:grid;grid-template-columns:minmax(240px,1fr) 2.2fr auto;gap:0;align-items:stretch;border:1px solid var(--line);margin-bottom:18px}
 .ctx>*{padding:18px 20px}
-.ctxKpi .big{font-family:var(--mono);font-weight:700;font-size:clamp(30px,3vw,44px);letter-spacing:-.03em;color:var(--accent);margin:4px 0 2px}
+.ctxKpi .big{font-family:var(--mono);font-weight:700;font-size:clamp(30px,3vw,44px);letter-spacing:-.03em;color:var(--hh);margin:4px 0 2px}
 .ctxKpi .big s{color:var(--dim);font-size:.6em;text-decoration:none;font-weight:500}
-.ctxKpi .big em{font-style:normal}
+.ctxKpi .big em{font-style:normal;color:var(--hh)}
+:root{--hh:#ff4fc8}  /* 세대 수 강조색: 마젠타 (기준 초과 건물 색과 같은 계열) */
 .ctxFacts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 18px;border-left:1px solid var(--line)}
 .ctxFacts .v{font-size:15px;margin-top:3px}
 .ctx>.pill{align-self:center;margin:0 18px;padding:9px 15px}
@@ -323,7 +324,7 @@ h2{font-size:15px;letter-spacing:-.01em;font-weight:700;margin:0 0 12px}
       <div class="ctl ctl-wide"><span class="k">종료 시각</span><select id="mEnd" aria-label="종료 시각"><option value="0">원래대로</option><option value="22">22시에 끝내기</option><option value="21">21시에 끝내기</option><option value="20">20시에 끝내기</option></select></div>
       <p class="note" style="margin:0 0 10px 94px">18시부터 기준이 5dB 낮아지고, 21시부터는 식은 땅 위에서 소리가 아래로 꺾여 3dB 더 퍼져요. 그래서 21시 이후 1시간은 낮보다 약 8dB 불리해요.</p>
       <div class="row" style="gap:8px"><button class="btn2" id="mBest">이 시각 최적 조합 찾기</button><button class="btn2 ghost" id="mReset">대책 지우기</button></div>
-      <p class="note">세대 수는 건물 바닥면적 × 층수 ÷ 110㎡로 추정한 값이에요. 절대 dB보다 "대책 전후 차이"가 더 믿을 만한 결과예요(거리·방향·출력 차이는 기준값과 상관없이 같은 폭으로 바뀌기 때문).</p>
+      <p class="note">세대 수는 건물 바닥면적 × 층수를 세대당 면적으로 나눈 추정값이에요. 세대당 면적은 K-apt 실제 세대 수(잠실 파크리오·올림픽선수기자촌·올림픽파크포레온)로 맞췄어요. 절대 dB보다 "대책 전후 차이"가 더 믿을 만한 결과예요(거리·방향·출력 차이는 기준값과 상관없이 같은 폭으로 바뀌기 때문).</p>
     </section>
       <section>
       <h2>2025 야외 공연 리플레이</h2>
@@ -379,11 +380,12 @@ h2{font-size:15px;letter-spacing:-.01em;font-weight:700;margin:0 0 12px}
       <p class="note" id="mae"></p>
     </section></div>
     <div><h2 class="big-h">사용한 공공데이터</h2><section>
-      <h2>사용한 공공데이터 <span>4개 기관 · 2025년 기준</span></h2>
+      <h2>사용한 공공데이터 <span>5개 기관 · 2025년 기준</span></h2>
       <div class="src">
         <span class="tag own">한국체육산업개발</span><span>2025 공연명·시간대별 관람객 수, 주차장 입출차(2024.7), 대관 정보</span>
         <span class="tag">서울시</span><span>S-DoT 센서 위치·시간별 소음·기온 (2025)</span>
         <span class="tag">기상청</span><span>방재기상관측(AWS) 송파 시간별 풍향·풍속 (2025)</span>
+        <span class="tag">국토교통부</span><span>공동주택 단지 면적 정보(K-apt) · 단지별 실제 세대 수 (2026.11)</span>
         <span class="tag">OpenStreetMap</span><span>건물 모양·높이, 도로, 공원, 호수</span>
       </div>
     </section></div>
@@ -392,7 +394,7 @@ h2{font-size:15px;letter-spacing:-.01em;font-weight:700;margin:0 0 12px}
 
   <footer class="band foot">
     <section>
-      <p class="note">공연명·시간·관람객 수: 문화공공데이터광장(2025). 센서 위치·소음·기온: 서울시 S-DoT(2025). 주차장 입출차: 한국체육산업개발(주)(축제 날짜 기록이 없으면 같은 요일 유형 평균). 건물·도로·공원: © OpenStreetMap contributors. 바람: 기상청 방재기상관측(AWS) 시간자료(관측이 빈 시각만 축제별 대표값). 무대 출력은 보정 전 개략값입니다. 소음 모델은 거리 감쇠, 공기 흡음, 지면 효과, 풍향 보정, 스피커 지향성, 야간 기온역전을 반영하고, 소음·진동관리법 시행규칙 별표 8 생활소음 규제기준(주거지역·확성기 옥외 설치: 아침·저녁 60dB, 주간 65dB, 야간 60dB)으로 판정합니다. S-DoT 센서 중 측정 하한(35dB)에 붙어 있는 1곳(강동대로53길)은 비교에서 뺐습니다.</p>
+      <p class="note">공연명·시간·관람객 수: 문화공공데이터광장(2025). 센서 위치·소음·기온: 서울시 S-DoT(2025). 주차장 입출차: 한국체육산업개발(주)(축제 날짜 기록이 없으면 같은 요일 유형 평균). 건물·도로·공원: © OpenStreetMap contributors. 바람: 기상청 방재기상관측(AWS) 시간자료(관측이 빈 시각만 축제별 대표값). 무대 출력은 보정 전 개략값입니다. 소음 모델은 거리 감쇠, 공기 흡음, 지면 효과, 풍향 보정, 스피커 지향성, 야간 기온역전을 반영하고, 소음·진동관리법 시행규칙 별표 8 생활소음 규제기준(주거지역·확성기 옥외 설치: 아침·저녁 60dB, 주간 65dB, 야간 60dB)으로 판정합니다. S-DoT 센서 중 측정 하한(35dB)에 붙어 있는 1곳(강동대로53길)은 비교에서 뺐습니다. 세대 수: 건물 바닥면적×층수(OSM)를 세대당 면적으로 나눈 추정값이며, 세대당 면적은 국토교통부 공동주택 단지 면적 정보(K-apt)의 실제 세대 수로 맞췄습니다.</p>
     </section>
   </footer>
   <div class="giant">OLYMPIC PARK</div>
@@ -402,6 +404,7 @@ h2{font-size:15px;letter-spacing:-.01em;font-weight:700;margin:0 0 12px}
 <script src="sdot.js"></script>
 <script src="parking.js" onerror="void 0"></script>
 <script src="wind.js" onerror="void 0"></script>
+<script src="kapt.js" onerror="void 0"></script>
 <script>
 (async () => {
 const D2R = Math.PI/180;
@@ -548,11 +551,22 @@ MAP.buildings.forEach(b=>{
   let cx=0,cy=0; b.p.forEach(q=>{cx+=q[0];cy+=q[1];}); cx/=b.p.length; cy/=b.p.length;
   const [s,c]=pushExtrude(b.p,Math.max(6,b.h),resPos,resNor);
   let ar=0; for(let i=0,n=b.p.length;i<n;i++){ const a=b.p[i],q=b.p[(i+1)%n]; ar+=a[0]*q[1]-q[0]*a[1]; } ar=Math.abs(ar)/2;
-  const hh=Math.max(1,Math.round(ar*Math.max(1,Math.round(b.h/3))/110));
-  RES.push({cx,cy,h:b.h,s,c,hh,rid:RECEIVERS.findIndex(R=>Math.abs(cx-R.x)<R.w/2&&Math.abs(cy-R.y)<R.h/2),L:0});
+  const af=ar*Math.max(1,Math.round(b.h/3));            // 추정 연면적 = 바닥면적 × 층수(높이÷3m)
+  const hh=Math.max(1,Math.round(af/110));               // kapt.js가 없을 때의 기본 추정
+  RES.push({cx,cy,h:b.h,s,c,hh,af,rid:RECEIVERS.findIndex(R=>Math.abs(cx-R.x)<R.w/2&&Math.abs(cy-R.y)<R.h/2),L:0});
 });
 { const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(otherPos,3)); g.computeVertexNormals();
   scene.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:'#2a3638',transparent:true,opacity:0.7,depthWrite:false}))); }
+// ---------- 세대 수 보정 (kapt.js: K-apt 실제 세대 수) ----------
+// 지도 안에 단지 전체가 들어 있는 잠실 파크리오로 '추정 연면적 ÷ 실제 공급면적' 비율을 구하고,
+// 단지마다 실제 세대당 공급면적(관리비부과면적 ÷ 세대수)을 곱해 세대당 연면적으로 씀. K-apt에 없는 건물은 기준 단지 값을 씀.
+const HH_SRC = (function(){ const K=window.KAPT; if(!K||!K.complexes) return null;
+  const ref=K.complexes[K.ref], ri=RECEIVERS.findIndex(R=>R.n===K.ref); if(!ref||ri<0) return null;
+  const afRef=RES.filter(b=>b.rid===ri).reduce((a,b)=>a+b.af,0); if(!afRef) return null;
+  const ratio=afRef/(ref.hh*ref.supply);
+  RES.forEach(b=>{ const R=RECEIVERS[b.rid], k=R&&K.complexes[R.n]; b.hh=Math.max(1,Math.round(b.af/(ratio*(k?k.supply:ref.supply)))); b.kapt=!!k; });
+  return {ratio, perHH:ratio*ref.supply};
+})();
 // ---------- 건물 차폐 ----------
 // 무대와 받는 지점 사이를 가로막는 건물이 있으면 ISO 9613-2의 회절 감쇠(Maekawa 근사)로 소리를 깎습니다.
 // 가장 크게 막는 건물 하나로 최대 20dB, 뒤에 더 있는 건물마다 1.5dB씩 더하되, 전체는 SHIELD_MAX(10dB)까지만 깎습니다.
