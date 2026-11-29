@@ -210,7 +210,8 @@ h2{font-size:15px;letter-spacing:-.01em;font-weight:700;margin:0 0 12px}
 .ctxKpi .big{font-family:var(--mono);font-weight:700;font-size:clamp(30px,3vw,44px);letter-spacing:-.03em;color:var(--hh);margin:4px 0 2px}
 .ctxKpi .big s{color:var(--dim);font-size:.6em;text-decoration:none;font-weight:500}
 .ctxKpi .big em{font-style:normal;color:var(--hh)}
-:root{--hh:#ff4fc8}  /* 세대 수 강조색: 마젠타 (기준 초과 건물 색과 같은 계열) */
+:root{--hh:#ff4fc8}
+.r .t b.hhx{color:var(--hh);font-weight:700}  /* 세대 수 강조색: 마젠타 (기준 초과 건물 색과 같은 계열) */
 .ctxFacts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 18px;border-left:1px solid var(--line)}
 .ctxFacts .v{font-size:15px;margin-top:3px}
 .ctx>.pill{align-self:center;margin:0 18px;padding:9px 15px}
@@ -776,7 +777,7 @@ function update(){
   // 주거 동 색과 주거지별 통계 (대책 전 B, 대책 후 A)
   const SOLVED=new THREE.Color('#f2f2f2');
   const groups=[...RECEIVERS.map(R=>R.n),OTHER_N];
-  const per=groups.map(()=>({n:0,oB:0,oA:0,hB:0,hA:0,mB:0,mA:0}));
+  const per=groups.map(()=>({n:0,hT:0,oB:0,oA:0,hB:0,hA:0,mB:0,mA:0}));
   RES.forEach(b=>{
     const LsB=on?b.zs.map(f=>levels(b.cx,b.cy,cond,f.sh).Lc):null, LsA=onA?b.zs.map(f=>levels(b.cx,b.cy,condA,f.sh).Lc):null;
     const LB=on?Math.max(...LsB):0, LA=onA?Math.max(...LsA):0; b.L=LA;
@@ -790,7 +791,7 @@ function update(){
         c=overColor(L-thr); }
       resCol[v*3]=c.r; resCol[v*3+1]=c.g; resCol[v*3+2]=c.b; }
     const gi=b.rid>=0?b.rid:(near?groups.length-1:-1); if(gi<0) return;
-    const p=per[gi]; p.n++; if(on&&LB>thr){p.oB++;p.hB+=b.hh;} if(onA&&LA>thr){p.oA++;p.hA+=b.hh;} p.mB=Math.max(p.mB,LB); p.mA=Math.max(p.mA,LA); });
+    const p=per[gi]; p.n++; p.hT+=b.hh; if(on&&LB>thr){p.oB++;p.hB+=b.hh;} if(onA&&LA>thr){p.oA++;p.hA+=b.hh;} p.mB=Math.max(p.mB,LB); p.mA=Math.max(p.mA,LA); });
   resGeo.attributes.color.needsUpdate=true;
   const tB=per.reduce((a,p)=>a+p.hB,0), tA=per.reduce((a,p)=>a+p.hA,0), dB=per.reduce((a,p)=>a+p.oB,0), dA=per.reduce((a,p)=>a+p.oA,0);
   const fmt=n=>Math.round(n).toLocaleString('ko-KR');
@@ -803,7 +804,7 @@ function update(){
   $('rlist').innerHTML=groups.map((n,i)=>{ const p=per[i];
     if(!on) return `<div class="r"><div><div class="n">${n}</div><div class="t">이 시각에는 공연이 없어요</div></div><span></span><span class="pill ok">-</span></div>`;
     const d=p.mA-p.mB, show=mitOn();
-    const t=show?`기준 초과 ${fmt(p.hB)} → ${fmt(p.hA)}세대 (${p.oB} → ${p.oA}동)`:`기준 초과 ${fmt(p.hB)}세대 (${p.oB}동)`;
+    const t=show?`${fmt(p.hT)}세대 중 <b class="hhx">${fmt(p.hB)} → ${fmt(p.hA)}세대</b> 기준 초과<br>${p.n}동 중 ${p.oB} → ${p.oA}동`:`${fmt(p.hT)}세대 중 <b class="hhx">${fmt(p.hB)}세대</b> 기준 초과<br>${p.n}동 중 ${p.oB}동`;
     return `<div class="r"><div><div class="n">${n}</div><div class="t">${t}</div></div><span class="v">${(onA?p.mA:0).toFixed(1)}${show&&Math.abs(d)>=0.05?` <span class="dn">${d<0?'':'+'}${d.toFixed(1)}</span>`:''}</span>${onA?pill(p.mA-thr):'<span class="pill ok">해소</span>'}</div>`; }).join('');
 
   // 한 줄 요약
