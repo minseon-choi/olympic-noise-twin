@@ -277,7 +277,7 @@ mark.hl{background:#f6c3e6;color:#0a0a0a;padding:2px 8px;border-radius:0;font-we
     <canvas id="heroWave" aria-hidden="true"></canvas>
     <span class="badge"><b>●</b> 2025년 야외 페스티벌 13일 · 공공데이터 6종 · S-DoT 실측 비교</span>
     <div class="hero-grid">
-      <h1>페스티벌 소음,<br>시끄러우신가요?</h1>
+      <h1>페스티벌 <span style="color:var(--hh)">소음</span>,<br>시끄러우신가요?</h1>
       <div><p class="lead hero-lead">공연 일정·관람객, 실측 바람, 건물 높이로 올림픽공원 야외공연 소음이<br>주변 아파트 몇 층까지 닿는지 계산하고,<br>시뮬레이터를 실행해 소음이 얼마나 줄어드는지 보여줍니다.</p>
       <div class="cta"><a class="pill w big" href="#map" data-go="map">소음 지도 열기 →</a><a class="pill big" href="#why" data-go="why">근거 보기</a></div></div>
     </div>
@@ -378,15 +378,15 @@ mark.hl{background:#f6c3e6;color:#0a0a0a;padding:2px 8px;border-radius:0;font-we
       <select id="sensorSel" aria-label="S-DoT 센서 선택" hidden></select>
       <div class="keys">
         <span><i style="background:#5a5a5a;height:8px;width:8px"></i>대책 전</span>
-        <span><i style="background:#f2f2f2;height:8px;width:8px"></i>대책 후</span>
+        <span><i style="background:#ff4fc8;height:8px;width:8px"></i>대책 후</span>
       </div>
       <div class="chart" id="chart"></div>
       <p class="note" id="mae"></p>
     </section></div>
     <div><h2 class="big-h">사용한 공공데이터</h2><section>
-      <h2>사용한 공공데이터 <span>5개 기관 · 2025년 기준</span></h2>
+      <h2>사용한 공공데이터 <span>5개 기관</span></h2>
       <div class="src">
-        <span class="tag own">한국체육산업개발</span><span>2025 공연명·시간대별 관람객 수, 주차장 입출차(2024.7), 대관 정보</span>
+        <span class="tag own">한국체육산업개발</span><span>2025 공연명·시간대별 관람객 수, 올림픽공원 대관 정보</span>
         <span class="tag">서울시</span><span>S-DoT 센서 위치·시간별 소음·기온 (2025)</span>
         <span class="tag">기상청</span><span>방재기상관측(AWS) 송파 시간별 풍향·풍속 (2025)</span>
         <span class="tag">국토교통부</span><span>공동주택 단지 면적 정보(K-apt) · 단지별 실제 세대 수 (2026.11)</span>
@@ -835,7 +835,7 @@ function drawEff(){
     effData.push({h,on,b:on?hhOver(c,thr):0,a:on?hhOver(applyMit(c,m),thr):0}); } }
   const D=EVENTS[ev].days[day], fmtN=n=>Math.round(n).toLocaleString('ko-KR');
   const parts=[]; if(m.cap) parts.push(`출력 −${m.cap}dB`); if(m.rot) parts.push(`스피커 ${m.rot>0?'+':''}${m.rot}°`); if(m.stage) parts.push('수변무대로 옮기기'); if(m.end) parts.push(`${m.end}시 종료`);
-  $('effHead').innerHTML=`${EVENTS[ev].name} · ${D.label} · 대책: <b>${parts.join(' + ')}</b>${mitOn()?' (시뮬레이터에서 고른 값)':' (예시, 시뮬레이터에서 바꿀 수 있어요)'}`;
+  $('effHead').innerHTML=`${EVENTS[ev].name} · ${D.label} · 대책: <b>${parts.join(' + ')}</b><br>(시뮬레이터에서 조작 가능)`;
   const W=330,H=170,l=40,r=6,t=10,b=20, mx=Math.max(1000,...effData.map(d=>d.b)), top=Math.ceil(mx/1000)*1000;
   const bw=(W-l-r)/effData.length, X=i=>l+bw*i, Y=v=>t+(H-t-b)*(1-v/top);
   let g=''; const step=top<=4000?1000:top<=10000?2000:5000;
@@ -843,12 +843,12 @@ function drawEff(){
   effData.forEach((d,i)=>{ if(d.h%3===0) g+=`<text x="${X(i)+bw/2}" y="${H-6}" text-anchor="middle">${d.h}시</text>`;
     if(d.on) g+=`<rect x="${X(i)}" y="${t}" width="${bw}" height="${H-t-b}" fill="#f2f2f2" opacity=".04"/>`;
     if(d.b>0) g+=`<rect x="${X(i)+bw*.12}" y="${Y(d.b)}" width="${bw*.76}" height="${H-b-Y(d.b)}" fill="#5a5a5a"/>`;
-    if(d.a>0) g+=`<rect x="${X(i)+bw*.12}" y="${Y(d.a)}" width="${bw*.76}" height="${Math.max(1,H-b-Y(d.a))}" fill="#f2f2f2"/>`; });
+    if(d.a>0) g+=`<rect x="${X(i)+bw*.12}" y="${Y(d.a)}" width="${bw*.76}" height="${Math.max(1,H-b-Y(d.a))}" fill="#ff4fc8"/>`; });
   if(hour>=9){ const i=hour-9; g+=`<rect x="${X(i)}" y="${t}" width="${bw}" height="${H-t-b}" fill="none" stroke="#f2f2f2" opacity=".6"/>`; }
   $('chart').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="시간대별 기준 넘는 세대, 대책 전과 후">${g}</svg>`;
   const on=effData.filter(d=>d.on), sB=on.reduce((x,d)=>x+d.b,0), sA=on.reduce((x,d)=>x+d.a,0), pk=on.slice().sort((x,y)=>y.b-x.b)[0];
   if(!on.length){ $('mae').textContent='이 날은 야외 공연 시간이 없어요.'; return; }
-  $('mae').innerHTML=`공연 시간 ${on.length}시간 동안 기준을 넘은 세대를 모두 더하면 <b>${fmtN(sB)} → ${fmtN(sA)}세대·시간</b>${sB?` (<b>${Math.round((1-sA/sB)*100)}% 감소</b>)`:''}이에요. 가장 시끄러운 ${pk.h}시에는 ${fmtN(pk.b)}세대가 ${fmtN(pk.a)}세대로 줄어요. 회색 막대가 대책 전, 흰 막대가 대책 후예요.`;
+  $('mae').innerHTML=`공연 시간 ${on.length}시간 동안 기준을 넘은 세대를 모두 더하면 <b>${fmtN(sB)} → ${fmtN(sA)}세대·시간</b>${sB?` (<b>${Math.round((1-sA/sB)*100)}% 감소</b>)`:''}<br>가장 시끄러운 ${pk.h}시에는 ${fmtN(pk.b)}세대가 ${fmtN(pk.a)}세대로 감소함.`;
 }
 
 update();
