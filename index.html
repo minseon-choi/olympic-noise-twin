@@ -264,6 +264,29 @@ h2{font-size:15px;letter-spacing:-.01em;font-weight:700;margin:0 0 12px}
 }
 mark.hl{background:#f6c3e6;color:#0a0a0a;padding:2px 8px;border-radius:0;font-weight:700}
 @media (min-width:901px){ .hero-lead{max-width:none;white-space:nowrap} }
+/* 폰 화면(640px 이하) 전용: PC 화면에는 영향 없음 */
+@media (max-width:640px){
+  .nav{padding:10px 16px;gap:8px 14px}
+  .nav .logo{width:100%;font-size:13.5px}
+  .nav .sp{display:none}
+  .nav .links{order:3;width:auto;flex:1;min-width:0;gap:14px}
+  .nav .pill.w{order:4;padding:5px 11px;font-size:11.5px}
+  .hero-lead br{display:none}
+  .hero-lead{word-break:keep-all}
+  .hud{left:10px;right:10px;top:10px;gap:6px}
+  .hud .card{flex:1 1 0;min-width:0}
+  .hud .card .k,.hud .card .v{word-break:keep-all}
+  .banner{white-space:normal;word-break:keep-all;left:10px;right:10px;transform:none;max-width:none;bottom:62px;font-size:12px;line-height:1.5;text-align:left;padding:8px 12px}
+  .dmgBtn{right:10px;bottom:14px}
+  .dmgDrawer{padding:12px 12px 14px;max-height:100%;overflow-y:auto}
+  .dmgHead{gap:10px;font-size:13.5px}
+  .dmgHead b,.dmgHead a{white-space:nowrap}
+  #dmgWhen{display:none}
+  #dmgList .r{padding:10px 12px}
+  #dmgList .r .t,#rlSec .r .t{word-break:keep-all}
+  #rlSec .rl{grid-template-columns:1fr}
+  #rlSec .r{padding:14px 16px 16px}
+}
 </style>
 </head>
 <body>
@@ -279,7 +302,7 @@ mark.hl{background:#f6c3e6;color:#0a0a0a;padding:2px 8px;border-radius:0;font-we
     <canvas id="heroWave" aria-hidden="true"></canvas>
     <div class="hero-grid">
       <h1>페스티벌 <span style="color:var(--hh)">소음</span>,<br>시끄러우신가요?</h1>
-      <div><p class="lead hero-lead">공연 일정·관람객, 실측 바람, 건물 높이로 올림픽공원 야외공연 소음이<br>주변 아파트 몇 층까지 닿는지 계산하고,<br>시뮬레이터를 실행해 소음이 얼마나 줄어드는지 보여줍니다.</p>
+      <div><p class="lead hero-lead">공연 일정·관람객, 실측 바람, 건물 높이로 올림픽공원 야외공연 소음이 <br>주변 아파트 몇 층까지 닿는지 계산하고, <br>시뮬레이터를 실행해 소음이 얼마나 줄어드는지 보여줍니다.</p>
       <div class="cta"><a class="pill w big" href="#map" data-go="map">소음 지도 열기 →</a><a class="pill big" href="#why" data-go="why">근거 보기</a></div></div>
     </div>
     <div class="teamCredit">team. 떠든사람 : 최민선, 양지요</div>
@@ -515,6 +538,8 @@ camera.position.set(-520,1350,1650);
 const controls=new THREE.OrbitControls(camera,renderer.domElement);
 controls.target.set(380,0,-40); controls.enableDamping=true; controls.dampingFactor=0.08;
 controls.maxPolarAngle=1.36; controls.minDistance=220; controls.maxDistance=4800;
+// 폰처럼 좁은 화면은 처음 시점을 멀리 잡아 주변 단지가 화면에 들어오게 함
+if(window.innerWidth<=640){ camera.position.sub(controls.target).multiplyScalar(1.6).add(controls.target); }
 scene.add(new THREE.HemisphereLight('#b9d6dc','#0a1012',0.62));
 const sun=new THREE.DirectionalLight('#ffffff',0.7); sun.position.set(-900,1600,700); scene.add(sun);
 function resize(){ const w=host.clientWidth, h=host.clientHeight; renderer.setSize(w,h,false); renderer.domElement.style.width=w+'px'; renderer.domElement.style.height=h+'px'; camera.aspect=w/h; camera.updateProjectionMatrix(); }
@@ -814,7 +839,7 @@ function update(){
     $('banner').innerHTML = parts.length ? `${parts.join(' + ')}로 기준 넘는 주거가 <b>${fmt(tB)}세대 → ${fmt(tA)}세대</b>${tB?` (${Math.round((1-tA/tB)*100)}% 감소)`:''}` : '이 시각에는 고른 대책이 적용되지 않아요';
   } else { const worst=per.map((p,i)=>({...p,i})).sort((a,b)=>b.hB-a.hB||b.mB-a.mB)[0];
     $('banner').innerHTML = worst.oB>0
-      ? `${dirName(cond.wd)}풍 ${cond.ws.toFixed(1)}m/s · <b>${groups[worst.i]} ${fmt(worst.hB)}세대</b>가 ${periodName(h)} 기준(${thr}dB)을 넘어요. 오른쪽 레버로 줄여 보세요`
+      ? `${dirName(cond.wd)}풍 ${cond.ws.toFixed(1)}m/s · <b>${groups[worst.i]} ${fmt(worst.hB)}세대</b>가 ${periodName(h)} 기준(${thr}dB)을 넘어요. ${window.innerWidth<=900?'아래 시뮬레이터로':'오른쪽 레버로'} 줄여 보세요`
       : `모든 주거지가 ${periodName(h)} 기준(${thr}dB) 이내예요`; }
   drawChart();
   tlUpdate();
