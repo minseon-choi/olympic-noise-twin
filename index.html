@@ -327,9 +327,9 @@ mark.hl{background:#f6c3e6;color:#0a0a0a;padding:2px 8px;border-radius:0;font-we
       <div class="facts">
         <div><div class="k">관람객 (실제)</div><div class="v" id="fCrowd">-</div></div>
         <div><div class="k">기온 (S-DoT 실측)</div><div class="v" id="fTemp">-</div></div>
-        <div style="grid-column:1/-1"><div class="k">주차장 입출차 (<span id="fCarSrc">-</span>)</div><div class="v" id="fCars">-</div></div>
+        <div style="grid-column:1/-1" hidden><div class="k">주차장 입출차 (<span id="fCarSrc">-</span>)</div><div class="v" id="fCars">-</div></div>
       </div>
-      <p class="note" id="evNote"></p>
+      <p class="note" id="evNote" hidden></p>
       <p class="note" id="yearNote"></p>
     </section>
       <section id="act">
@@ -358,7 +358,6 @@ mark.hl{background:#f6c3e6;color:#0a0a0a;padding:2px 8px;border-radius:0;font-we
         <div><div class="k">관람객 (실제)</div><div class="v" data-m="fCrowd"></div></div>
         <div><div class="k">기온 (S-DoT 실측)</div><div class="v" data-m="fTemp"></div></div>
         <div><div class="k">바람 (<span data-m="windSrc"></span>)</div><div class="v" data-m="windText"></div></div>
-        <div><div class="k">주차장 입출차 (<span data-m="fCarSrc"></span>)</div><div class="v" data-m="fCars"></div></div>
       </div>
       <a class="pill" href="#map" data-go="map">지도에서 바꾸기 →</a>
     </div>
@@ -371,14 +370,14 @@ mark.hl{background:#f6c3e6;color:#0a0a0a;padding:2px 8px;border-radius:0;font-we
   <div class="band block two view" data-view="why" id="why">
     <canvas class="cornerWave" aria-hidden="true"></canvas>
     <div><section>
-      <h2>실측 비교 <span>공연날이 평소 주말보다 얼마나 시끄러웠나</span></h2>
-      <select id="sensorSel" aria-label="S-DoT 센서 선택"></select>
+      <h2>시뮬레이터 효과 <span>하루 동안 기준 넘는 세대, 대책 전과 후</span></h2>
+      <p class="note" id="effHead" style="margin:0 0 8px;font-size:13.5px"></p>
+      <select id="sensorSel" aria-label="S-DoT 센서 선택" hidden></select>
       <div class="keys">
-        <span><i style="background:#7a7a7a;height:8px;width:8px"></i>S-DoT 실측 상승폭</span>
-        <span><i style="background:#f2f2f2;height:8px;width:8px"></i>모델 예측 상승폭</span>
+        <span><i style="background:#5a5a5a;height:8px;width:8px"></i>대책 전</span>
+        <span><i style="background:#f2f2f2;height:8px;width:8px"></i>대책 후</span>
       </div>
       <div class="chart" id="chart"></div>
-      <div class="keys" style="margin:4px 0 0;font-size:13.5px"><span><i style="background:none;height:0;border-top:1.5px dashed #ffb020"></i>3dB: 사람이 느끼는 차이</span></div>
       <p class="note" id="mae"></p>
     </section></div>
     <div><h2 class="big-h">사용한 공공데이터</h2><section>
@@ -683,7 +682,7 @@ if(window.INDOOR) EVENTS.push(...INDOOR.events);
 { const g1=document.createElement('optgroup'); g1.label='2025 야외 페스티벌'; $('evSel').appendChild(g1);
   const g2=document.createElement('optgroup'); g2.label='2025 실내 공연 (장소 미상 · KSPO DOME 위치로 가정)'; if(window.INDOOR) $('evSel').appendChild(g2);
   EVENTS.forEach((e,i)=>{ const o=document.createElement('option'); o.value=i; o.textContent=i<N_OUT?`${e.name} (${e.days.map(d=>d.label.split(' ')[0]).join(', ')})`:`${e.name} (${e.days.length}일)`; (i<N_OUT?g1:g2).appendChild(o); }); }
-$('yearNote').textContent='2025년 올림픽공원에서 공연이 열린 136일 중 소리가 밖으로 나가는 야외공연은 13일입니다. (실내 공연장: 건물이 소리를 먼저 막아 주어 영향이 작으므로, 야외공연만 다룸.)';
+$('yearNote').textContent='2025년 올림픽공원에서 공연이 열린 136일 중 소리가 밖으로 나가는 야외공연은 13일임. (실내 공연장: 건물이 소리를 먼저 막아 주어 영향이 작으므로, 야외공연만 다룸.)';
 
 $('evSel').value=ev;
 function buildDays(){ $('days').innerHTML=''; EVENTS[ev].days.forEach((d,i)=>{ const b=document.createElement('button'); b.textContent=d.label; b.setAttribute('aria-pressed',i===day); b.onclick=()=>{day=i; buildDays(); update();}; $('days').appendChild(b); }); }
@@ -821,31 +820,31 @@ function update(){
   tlUpdate();
 }
 
-function drawChart(){
-  const s=SENSORS[selSensor], hs=[]; for(let h=9;h<=23;h++) hs.push(h);
-  const D=EVENTS[ev].days[day], rec=SDOT&&s.id&&SDOT.days[D.date]?SDOT.days[D.date][s.id]:null;
-  const ml=[], mo=[];
-  hs.forEach(h=>{ const m=rec?rec.meas[h]:null, b=rec?rec.base[h]:null, c=replayCond(ev,day,h);
-    ml.push(m!=null&&b!=null?m-b:null);
-    if(b==null||!c.stages.length){ mo.push(c.stages.length?null:0); return; }
-    const L=levels(s.x,s.y,c,s.sh); mo.push(esum([b,...[L.Lc,L.crowd].filter(v=>v>0)])-b); });
-  const W=330,H=170,l=30,r=6,t=8,b=20,y0=-4,y1=16;
-  const bw=(W-l-r)/hs.length, X=k=>l+bw*k, Y=v=>t+(H-t-b)*(1-(Math.max(y0,Math.min(y1,v))-y0)/(y1-y0));
-  let g='';
-  for(let v=y0;v<=y1;v+=4) g+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v===0?'#3d5251':'#1f2b2c'}"/><text x="${l-5}" y="${Y(v)+3}" text-anchor="end">${v>0?'+':''}${v}</text>`;
-  hs.forEach((h,k)=>{ if(h%3===0) g+=`<text x="${X(k)+bw/2}" y="${H-6}" text-anchor="middle">${h}시</text>`;
-    const c=replayCond(ev,day,h); if(c.stages.length) g+=`<rect x="${X(k)}" y="${t}" width="${bw}" height="${H-t-b}" fill="#f2f2f2" opacity=".05"/>`;
-    const bar=(v,dx,col)=>{ if(v==null) return; const y=Y(Math.max(0,v)), y2=Y(Math.min(0,v)); g+=`<rect x="${X(k)+dx}" y="${y}" width="${bw*0.36}" height="${Math.max(1,y2-y)}" fill="${col}" rx="1"/>`; };
-    bar(ml[k],bw*0.1,'#7a7a7a'); bar(mo[k],bw*0.52,'#f2f2f2'); });
-  if(hour>=9){ const k=hs.indexOf(hour); g+=`<rect x="${X(k)}" y="${t}" width="${bw}" height="${H-t-b}" fill="none" stroke="#f2f2f2" stroke-width="1" opacity=".6"/>`; }
-  // 3dB 기준선: 막대 위에 그림
-  g+=`<line x1="${l}" x2="${W-r}" y1="${Y(3)}" y2="${Y(3)}" stroke="#ffb020" stroke-width="1.2" stroke-dasharray="4 3"/>`;
-  $('chart').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${s.n} 공연날 소음 상승폭">${g}</svg>`;
-  const ks=hs.map((h,k)=>k).filter(k=>replayCond(ev,day,hs[k]).stages.length&&ml[k]!=null&&mo[k]!=null);
-  if(!rec||!ks.length){ $('mae').textContent='이 센서는 이 날 공연 시간대 측정값이 없어요.'; if($('whyA')){$('whyA').textContent='–';$('whyM').textContent='–';} return; }
-  const avg=a=>ks.reduce((x,k)=>x+a[k],0)/ks.length, A=avg(ml), M=avg(mo), sg=v=>(v>=0?'+':'')+v.toFixed(1);
-  if($('whyA')){ $('whyA').textContent=sg(A); $('whyM').textContent=sg(M); }
-  $('mae').innerHTML=`공연 시간 평균: 실측 <b>${sg(A)} dB</b>, 모델 <b>${sg(M)} dB</b>. ${Math.abs(A)<3?'실측 상승폭이 3dB보다 작아 이 센서에서는 공연 소리가 평소 소음(차량 등)에 묻혀 구분되지 않아요. S-DoT는 1시간 평균값이라 순간적인 큰 소리와 저음도 평평해져요.':'이 센서에서는 공연날 소음이 뚜렷하게 올랐어요.'}`;
+// 근거 페이지: 고른 축제 날의 9~23시 기준 넘는 세대, 대책 전/후
+// 대책을 고르지 않았으면 예시 조합(출력 −6dB + 21시 종료)으로 보여 줌
+const EFF_DEMO={cap:6, rot:0, stage:'', end:21};
+let effKey='', effData=null, effTimer=null;
+function drawChart(){ clearTimeout(effTimer); effTimer=setTimeout(drawEff,120); }
+function drawEff(){
+  const m=mitOn()?{...MIT}:EFF_DEMO, k=[ev,day,m.cap,m.rot,m.stage,m.end].join('|');
+  if(k!==effKey){ effKey=k; effData=[]; for(let h=9;h<=23;h++){ const c=replayCond(ev,day,h), thr=threshold(h), on=c.stages.some(s=>!STAGES[s.k].indoor);
+    effData.push({h,on,b:on?hhOver(c,thr):0,a:on?hhOver(applyMit(c,m),thr):0}); } }
+  const D=EVENTS[ev].days[day], fmtN=n=>Math.round(n).toLocaleString('ko-KR');
+  const parts=[]; if(m.cap) parts.push(`출력 −${m.cap}dB`); if(m.rot) parts.push(`스피커 ${m.rot>0?'+':''}${m.rot}°`); if(m.stage) parts.push('수변무대로 옮기기'); if(m.end) parts.push(`${m.end}시 종료`);
+  $('effHead').innerHTML=`${EVENTS[ev].name} · ${D.label} · 대책: <b>${parts.join(' + ')}</b>${mitOn()?' (시뮬레이터에서 고른 값)':' (예시, 시뮬레이터에서 바꿀 수 있어요)'}`;
+  const W=330,H=170,l=40,r=6,t=10,b=20, mx=Math.max(1000,...effData.map(d=>d.b)), top=Math.ceil(mx/1000)*1000;
+  const bw=(W-l-r)/effData.length, X=i=>l+bw*i, Y=v=>t+(H-t-b)*(1-v/top);
+  let g=''; const step=top<=4000?1000:top<=10000?2000:5000;
+  for(let v=0;v<=top;v+=step) g+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#262626"/><text x="${l-5}" y="${Y(v)+3}" text-anchor="end">${v?(v/1000)+'천':0}</text>`;
+  effData.forEach((d,i)=>{ if(d.h%3===0) g+=`<text x="${X(i)+bw/2}" y="${H-6}" text-anchor="middle">${d.h}시</text>`;
+    if(d.on) g+=`<rect x="${X(i)}" y="${t}" width="${bw}" height="${H-t-b}" fill="#f2f2f2" opacity=".04"/>`;
+    if(d.b>0) g+=`<rect x="${X(i)+bw*.12}" y="${Y(d.b)}" width="${bw*.76}" height="${H-b-Y(d.b)}" fill="#5a5a5a"/>`;
+    if(d.a>0) g+=`<rect x="${X(i)+bw*.12}" y="${Y(d.a)}" width="${bw*.76}" height="${Math.max(1,H-b-Y(d.a))}" fill="#f2f2f2"/>`; });
+  if(hour>=9){ const i=hour-9; g+=`<rect x="${X(i)}" y="${t}" width="${bw}" height="${H-t-b}" fill="none" stroke="#f2f2f2" opacity=".6"/>`; }
+  $('chart').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="시간대별 기준 넘는 세대, 대책 전과 후">${g}</svg>`;
+  const on=effData.filter(d=>d.on), sB=on.reduce((x,d)=>x+d.b,0), sA=on.reduce((x,d)=>x+d.a,0), pk=on.slice().sort((x,y)=>y.b-x.b)[0];
+  if(!on.length){ $('mae').textContent='이 날은 야외 공연 시간이 없어요.'; return; }
+  $('mae').innerHTML=`공연 시간 ${on.length}시간 동안 기준을 넘은 세대를 모두 더하면 <b>${fmtN(sB)} → ${fmtN(sA)}세대·시간</b>${sB?` (<b>${Math.round((1-sA/sB)*100)}% 감소</b>)`:''}이에요. 가장 시끄러운 ${pk.h}시에는 ${fmtN(pk.b)}세대가 ${fmtN(pk.a)}세대로 줄어요. 회색 막대가 대책 전, 흰 막대가 대책 후예요.`;
 }
 
 update();
