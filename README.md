@@ -59,7 +59,8 @@
 └── data/               원본 데이터 (깃 제외)
 ```
 
-> 지도 토큰이 필요 없습니다. `index.html`이 `osm.json`을 불러오므로 Live Server나 GitHub Pages처럼 웹 서버로 열어야 합니다.
+
+
 
 <details>
 <summary>🔊 소음 모델</summary>
