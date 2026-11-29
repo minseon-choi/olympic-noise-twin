@@ -683,7 +683,7 @@ if(window.INDOOR) EVENTS.push(...INDOOR.events);
 { const g1=document.createElement('optgroup'); g1.label='2025 야외 페스티벌'; $('evSel').appendChild(g1);
   const g2=document.createElement('optgroup'); g2.label='2025 실내 공연 (장소 미상 · KSPO DOME 위치로 가정)'; if(window.INDOOR) $('evSel').appendChild(g2);
   EVENTS.forEach((e,i)=>{ const o=document.createElement('option'); o.value=i; o.textContent=i<N_OUT?`${e.name} (${e.days.map(d=>d.label.split(' ')[0]).join(', ')})`:`${e.name} (${e.days.length}일)`; (i<N_OUT?g1:g2).appendChild(o); }); }
-$('yearNote').textContent='2025년 올림픽공원에서 공연이 열린 136일 중 소리가 밖으로 나가는 야외공연은 13일이에요. 실내 공연장은 건물이 소리를 먼저 막아 주거지 영향이 작아서 야외공연만 다뤄요.';
+$('yearNote').textContent='2025년 올림픽공원에서 공연이 열린 136일 중 소리가 밖으로 나가는 야외공연은 13일입니다. (실내 공연장: 건물이 소리를 먼저 막아 주어 영향이 작으므로, 야외공연만 다룸.)';
 
 $('evSel').value=ev;
 function buildDays(){ $('days').innerHTML=''; EVENTS[ev].days.forEach((d,i)=>{ const b=document.createElement('button'); b.textContent=d.label; b.setAttribute('aria-pressed',i===day); b.onclick=()=>{day=i; buildDays(); update();}; $('days').appendChild(b); }); }
@@ -799,7 +799,7 @@ function update(){
   $('kpiWhen').textContent=`기준 넘는 세대 (추정) · ${D.label} ${h}시`;
   if(!on){ $('mHH').innerHTML='0세대'; $('mHHsub').textContent='이 시각에는 야외 공연이 없어요'; }
   else if(mitOn()){ $('mHH').innerHTML=`<s>${fmt(tB)}</s> → <em>${fmt(tA)}</em>세대`; $('mHHsub').textContent=`${dB}동 → ${dA}동 · ${tB?Math.round((1-tA/tB)*100):0}% 줄어듦 · ${periodName(h)} 기준 ${thr}dB`; }
-  else { $('mHH').innerHTML=`${fmt(tB)}세대`; $('mHHsub').textContent=`${dB}동 · ${periodName(h)} 기준 ${thr}dB · ② 대책 시험에서 줄여 보세요`; }
+  else { $('mHH').innerHTML=`${fmt(tB)}세대`; $('mHHsub').textContent=`${dB}동 · ${periodName(h)} 기준 ${thr}dB · 소음 조절 시뮬레이터에서 줄여 보세요`; }
 
   RECEIVERS.forEach((R,i)=>{ const p=per[i]; rLabels[i].d.innerHTML=onA&&p.oA?`${R.n} <b>초과 ${p.oA}동</b>`:R.n; rLabels[i].d.classList.toggle('over',onA&&p.oA>0); });
   $('rlist').innerHTML=groups.map((n,i)=>{ const p=per[i];
